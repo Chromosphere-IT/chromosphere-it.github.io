@@ -30,7 +30,7 @@ Apps: `jera/`, `binaryclockwatch/`, `rista/`, `crankoid/` (Playdate, Download au
 1. `jera/` kopieren und in `<app>/` umbenennen, Texte, `<title>`, App-Store-Link und `aria-current` im Menü anpassen.
 2. In `style.css` eine Akzentfarbe `body.<klasse>` ergänzen.
 3. In `index.html` einen `<article class="post">`-Block ergänzen und in **allen** Seiten den Menüpunkt in `<nav class="menu">` nachtragen (Links sind wurzelrelativ, z.B. `/jera/`).
-4. In App Store Connect die Support-URL `https://chromosphere-it.github.io/<app>/` und die Datenschutz-URL `https://chromosphere-it.github.io/<app>/privacy.html` eintragen, außerdem in `fastlane/metadata/*/support_url.txt` und `privacy_url.txt`.
+4. In App Store Connect die Support-URL `https://chromosphere.de/<app>/` und die Datenschutz-URL `https://chromosphere.de/<app>/privacy.html` eintragen, außerdem in `fastlane/metadata/*/support_url.txt` und `privacy_url.txt`.
 5. Lokal prüfen (`python3 -m http.server`) und in Safari ansehen, dann pushen. Pages baut in weniger als einer Minute.
 
 ## Alte Adressen
