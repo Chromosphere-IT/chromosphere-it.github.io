@@ -6,11 +6,12 @@ Zentrale Website von Chromosphere IT: Übersicht der Apps, Support-Seiten, Daten
 
 | Pfad | Inhalt |
 |---|---|
-| `index.html` | Startseite: Logo, App-Karten, Kontakt, Hinweis zur Website selbst |
+| `index.html` | Startseite als Terminal: `cat README`, `ls -l apps/` (eine Zeile pro App), Kontakt, kleine Shell, Hinweis zur Website selbst |
+| `term.js` | Nur Startseite: Unix-Zeit mit Countdown auf 1.800.000.000 und eine kleine Shell (`help` zeigt die Befehle, Ostereier inklusive). Läuft nur im Browser, sendet nichts; ohne JavaScript bleibt die Seite vollständig |
 | `impressum.html` | Impressum nach § 5 DDG |
 | `<app>/index.html` | Support-Seite der App |
 | `<app>/privacy.html` | Datenschutzerklärung der App, nennt den Verantwortlichen |
-| `style.css` | Gemeinsames Stylesheet in Neumorphism (Soft UI), gleiche Identität wie der Blog `ckoys.github.io`: Palette „Kiefer und Moos“ (hell `#e0e3da`, dunkel `#242a20`, Akzent Moos `#8fbf6a`; Testseite mit allen Kandidaten: `~/Developer/neumorphism-mockup/palette.html`), hell/dunkel per `prefers-color-scheme`, Fira Code, Karten und Buttons erhaben, aktiver Menüpunkt eingelassen, zentrierte Spalte (max. 864 px). Akzentfarbe pro App über die Body-Klasse (`jera`, `bcw`, `rista`, `chrrpy`, `soo`, `crankoid`), im hellen Modus automatisch abgedunkelt (Kontrast mind. 4,5:1) |
+| `style.css` | Gemeinsames Stylesheet im Terminal-Stil (seit 2026-12-17, vorher Neumorphism wie der Blog `ckoys.github.io`): Palette „Kiefer und Moos“ (hell `#f6f4ec`, dunkel `#11150f`, Akzent Moos `#8fbf6a`), hell/dunkel per `prefers-color-scheme`, durchgehend Fira Code, flach, Überschriften mit Markdown-Rauten, Menü als Verzeichnisse, zentrierte Spalte (max. 980 px). Akzentfarbe pro App über die Body-Klasse (`jera`, `bcw`, `rista`, `chrrpy`, `soo`, `crankoid`), im hellen Modus automatisch abgedunkelt (Kontrast mind. 4,5:1) |
 | `fonts/` | Fira Code als woff2 (Latin, Latin Extended), selbst gehostet, Lizenz `fonts/OFL.txt` |
 | `logo.png` | Logo (180×180), gleichzeitig Favicon und `apple-touch-icon` |
 | `.nojekyll` | Schaltet Jekyll ab, die Seiten werden unverändert ausgeliefert |
@@ -29,7 +30,7 @@ Apps: `jera/`, `binaryclockwatch/`, `rista/`, `crankoid/` (Playdate, Download au
 
 1. `jera/` kopieren und in `<app>/` umbenennen, Texte, `<title>`, App-Store-Link und `aria-current` im Menü anpassen.
 2. In `style.css` eine Akzentfarbe `body.<klasse>` ergänzen.
-3. In `index.html` einen `<article class="post">`-Block ergänzen und in **allen** Seiten den Menüpunkt in `<nav class="menu">` nachtragen (Links sind wurzelrelativ, z.B. `/jera/`).
+3. In `index.html` eine Zeile `<div class="row" style="--h:#…">` unter `ls -l apps/` ergänzen, den App-Ordner im Array `apps` in `term.js` nachtragen und in **allen** Seiten den Menüpunkt in `<nav class="menu">` nachtragen (Links sind wurzelrelativ, z.B. `/jera/`).
 4. In App Store Connect die Support-URL `https://chromosphere.de/<app>/` und die Datenschutz-URL `https://chromosphere.de/<app>/privacy.html` eintragen, außerdem in `fastlane/metadata/*/support_url.txt` und `privacy_url.txt`.
 5. Lokal prüfen (`python3 -m http.server`) und in Safari ansehen, dann pushen. Pages baut in weniger als einer Minute.
 
