@@ -2,15 +2,96 @@
 
 const unix = () => Math.floor(Date.now() / 1000);
 
-// Unix-Zeit in der Kopfzeile, mit Countdown auf 1.800.000.000 (15.01.2027, 09:00 MEZ)
+// Die 13 Zahlensysteme aus BinaryClockWatch, gleiche Rechenwege wie BinaryClockCore
+const bits = (n, len) => n.toString(2).padStart(len, "0");
+const roman = n => {
+  if (n === 0) return "N"; // nulla, wie mittelalterliche Rechner
+  let r = "";
+  for (const [v, s] of [[50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]]) while (n >= v) { r += s; n -= v; }
+  return r;
+};
+const ternary = (n, len) => {
+  const t = [];
+  while (n !== 0) { let r = n % 3; if (r === 2) r = -1; n = (n - r) / 3; t.push(r); }
+  while (t.length < len) t.push(0);
+  return t.reverse().map(x => x === 1 ? "△" : x === -1 ? "▽" : "○").join("");
+};
+const mayaDigit = n => n === 0 ? "◎" : "•".repeat(n % 5) + "▬".repeat(Math.floor(n / 5));
+const maya = n => `${mayaDigit(Math.floor(n / 20))} ${mayaDigit(n % 20)}`;
+const brailleDots = [[2, 4, 5], [1], [1, 2], [1, 4], [1, 4, 5], [1, 5], [1, 2, 4], [1, 2, 4, 5], [1, 2, 5], [2, 4]];
+const brailleCell = d => String.fromCodePoint(0x2800 + brailleDots[d].reduce((a, dot) => a | 1 << (dot - 1), 0));
+const braille = n => "⠼" + brailleCell(Math.floor(n / 10)) + brailleCell(n % 10);
+const zeckendorf = n => {
+  // gierig von groß nach klein, angezeigt wie in der App von 1 bis 55
+  const fibs = [55, 34, 21, 13, 8, 5, 3, 2, 1];
+  return fibs.map(f => n >= f ? (n -= f, "●") : "○").reverse().join("");
+};
+const babylon = n => n === 0 ? "○" : "<".repeat(Math.floor(n / 10)) + "Y".repeat(n % 10);
+const iching = n => String.fromCodePoint(0x4DC0 + n);
+
+// Zisterziensische Ziffer: HHMM als eine Glyphe (1 bis 9999), Einer oben rechts, Zehner oben links, Hunderter unten rechts, Tausender unten links
+const cisStrokes = { 1: [[0, 0, 1, 0]], 2: [[0, 1, 1, 1]], 3: [[0, 0, 1, 1]], 4: [[0, 1, 1, 0]], 6: [[1, 0, 1, 1]] };
+cisStrokes[5] = [...cisStrokes[1], ...cisStrokes[4]];
+cisStrokes[7] = [...cisStrokes[1], ...cisStrokes[6]];
+cisStrokes[8] = [...cisStrokes[2], ...cisStrokes[6]];
+cisStrokes[9] = [...cisStrokes[1], ...cisStrokes[2], ...cisStrokes[6]];
+const cistercian = (h, m) => {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "-1.4 -0.4 2.8 3.8");
+  svg.setAttribute("class", "cis");
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", `zisterziensische Ziffer ${h * 100 + m}`);
+  const line = (x1, y1, x2, y2) => {
+    const l = document.createElementNS(ns, "line");
+    Object.entries({ x1, y1, x2, y2 }).forEach(([k, v]) => l.setAttribute(k, v));
+    svg.append(l);
+  };
+  line(0, 0, 0, 3);
+  const digits = [m % 10, Math.floor(m / 10), h % 10, Math.floor(h / 10)];
+  digits.forEach((d, i) => (cisStrokes[d] ?? []).forEach(([x1, y1, x2, y2]) => {
+    const fx = i % 2 ? -1 : 1, fy = y => i >= 2 ? 3 - y : y;
+    line(x1 * fx, fy(y1), x2 * fx, fy(y2));
+  }));
+  return svg;
+};
+
+const systems = [
+  ["bcd", "BCD", (h, m) => `${bits(Math.floor(h / 10), 4)} ${bits(h % 10, 4)} : ${bits(Math.floor(m / 10), 4)} ${bits(m % 10, 4)}`],
+  ["binaer", "Binär", (h, m) => `${bits(h, 5)} : ${bits(m, 6)}`],
+  ["gray", "Gray-Code", (h, m) => `${bits(h ^ h >> 1, 5)} : ${bits(m ^ m >> 1, 6)}`],
+  ["hex", "Hexadezimal", (h, m) => `${h.toString(16).toUpperCase().padStart(2, "0")}:${m.toString(16).toUpperCase().padStart(2, "0")}`],
+  ["oktal", "Oktal", (h, m) => `${h.toString(8).padStart(2, "0")}:${m.toString(8).padStart(2, "0")}`],
+  ["roemisch", "Römisch", (h, m) => `${roman(h)} : ${roman(m)}`],
+  ["zisterziensisch", "Zisterziensisch", cistercian],
+  ["ternaer", "Balanciert ternär", (h, m) => `${ternary(h, 4)} : ${ternary(m, 5)}`],
+  ["maya", "Maya", (h, m) => `${maya(h)} : ${maya(m)}`],
+  ["braille", "Braille", (h, m) => `${braille(h)} : ${braille(m)}`],
+  ["fibonacci", "Fibonacci", (h, m) => `${zeckendorf(h)} : ${zeckendorf(m)}`],
+  ["babylonisch", "Babylonisch", (h, m) => `${babylon(h)} : ${babylon(m)}`],
+  ["iging", "I Ging", (h, m) => `${iching(h)} : ${iching(m)}`],
+];
+const now = () => { const d = new Date(); return [d.getHours(), d.getMinutes()]; };
+
+console.assert(roman(48) === "XLVIII" && bits(23 ^ 23 >> 1, 5) === "11100" && braille(7) === "⠼⠚⠛" && zeckendorf(4) === "●○●○○○○○○" && ternary(5, 3) === "△▽▽" && ternary(4, 3) === "○△△", "Zahlensystem kaputt");
+
+// Kopfzeile: Unix-Zeit mit Countdown auf 1.800.000.000 (15.01.2027, 09:00 MEZ); Klick schaltet durch die 13 Systeme
 const live = document.querySelector("[data-unix]");
 if (live) {
+  let mode = -1;
   const tick = () => {
-    const t = unix(), rest = 1_800_000_000 - t;
-    live.textContent = rest > 0
-      ? `unix ${t} · noch ${rest.toLocaleString("de-DE")} s bis 1.800.000.000`
-      : `unix ${t} · 1.800.000.000 ist durch. Nächster Halt: 2038.`;
+    if (mode < 0) {
+      const t = unix(), rest = 1_800_000_000 - t;
+      live.textContent = rest > 0
+        ? `unix ${t} · noch ${rest.toLocaleString("de-DE")} s bis 1.800.000.000`
+        : `unix ${t} · 1.800.000.000 ist durch. Nächster Halt: 2038.`;
+      return;
+    }
+    const [, name, fmt] = systems[mode];
+    const value = fmt(...now());
+    live.replaceChildren(`${name.toLowerCase()} `, value);
   };
+  live.addEventListener("click", () => { mode = mode + 1 < systems.length ? mode + 1 : -1; tick(); });
   tick();
   setInterval(tick, 1000);
   live.hidden = false;
@@ -28,7 +109,16 @@ const rot13 = s => s.replace(/[a-z]/gi, c => {
 console.assert(rot13("Hallo, Welt!") === "Unyyb, Jryg!" && rot13(rot13("xyzXYZ")) === "xyzXYZ", "rot13 kaputt");
 
 const commands = {
-  help: () => "ls, cd <app>, cat README, whoami, date, coffee, crank, so, ferment,\nrot13 <text>, futhark <text>, morse <text>, sudo …, clear",
+  help: () => "ls, cd <app>, cat README, whoami, date, uhr [system], coffee, crank, so, ferment,\nrot13 <text>, futhark <text>, morse <text>, sudo …, clear",
+  uhr: arg => {
+    const [h, m] = now();
+    const pick = arg ? systems.filter(([key, name]) => key === arg.toLowerCase() || name.toLowerCase() === arg.toLowerCase()) : systems;
+    if (!pick.length) return `uhr: ${arg}: unbekannt. Systeme: ${systems.map(s => s[0]).join(", ")}`;
+    const lines = [`${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")} in ${pick.length === 1 ? "einem" : pick.length} von 13 Systemen aus BinaryClockWatch:\n`];
+    for (const [, name, fmt] of pick) lines.push(name.padEnd(18), fmt(h, m), "\n");
+    lines.push("Am Handgelenk: /binaryclockwatch/");
+    return lines;
+  },
   ls: () => apps.map(a => a + "/").join("  "),
   cd: arg => {
     const app = arg.replace(/\/$/, "").toLowerCase();
@@ -79,7 +169,7 @@ if (term) {
     const prompt = document.createElement("span");
     prompt.className = "p";
     prompt.textContent = "~ $ ";
-    block.append(prompt, line + "\n" + result);
+    block.append(prompt, line + "\n", ...[result].flat());
     out.append(block);
   });
 }

@@ -104,7 +104,11 @@ hr { border: 0; border-top: 1px dashed var(--dim); margin: 40px 0; }
 .menu a:hover { color: var(--fg); }
 .menu a[aria-current="page"] { color: var(--accent); font-weight: 700; }
 .menu a[aria-current="page"]::before { content: "> "; }
-.live { color: var(--dim); font-size: .85em; }
+.live { align-self: flex-start; color: var(--dim); font: inherit; font-size: .85em; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
+.live:hover { color: var(--fg); }
+/* Zisterziensische Ziffer (term.js) */
+.cis { height: 2.4em; width: auto; vertical-align: middle; stroke: currentColor; stroke-width: .16; stroke-linecap: round; fill: none; }
+.live .cis { height: 1.6em; }
 
 /* Inhalt */
 .content { flex: 1 0 auto; }
