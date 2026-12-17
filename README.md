@@ -1,6 +1,6 @@
 # chromosphere-it.github.io
 
-Zentrale Website von Chromosphere IT: Übersicht der Apps, Support-Seiten, Datenschutzerklärungen und Impressum. Live unter https://chromosphere-it.github.io/ (GitHub Pages, Branch `main`, Wurzelverzeichnis).
+Zentrale Website von Chromosphere IT: Übersicht der Apps, Support-Seiten, Datenschutzerklärungen und Impressum. Live unter https://chromosphere.de/ (GitHub Pages, Branch `main`, Wurzelverzeichnis, eigene Domain per `CNAME`). `https://chromosphere-it.github.io/` leitet dorthin weiter, alte Store-Links bleiben gültig. DNS bei Alfahosting: A/AAAA auf GitHub Pages, `www` als CNAME auf `chromosphere-it.github.io`, MX und SPF für Tutanota unverändert.
 
 ## Aufbau
 
