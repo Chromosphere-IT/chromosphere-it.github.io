@@ -130,7 +130,8 @@ hr { border: 0; border-top: 1px dashed var(--dim); margin: 40px 0; }
 .row .links a { color: var(--dim); }
 .row .links a:hover { color: var(--fg); }
 /* App-Farben, im hellen Modus abgedunkelt */
-.row { --app: color-mix(in srgb, var(--h) 55%, #000); }
+/* 45 % wie --accent: Soo und Crankoid erreichen sonst auf der Hover-Fläche keine 4,5:1 */
+.row { --app: color-mix(in srgb, var(--h) 45%, #000); }
 @media (prefers-color-scheme: dark) { .row { --app: var(--h); } }
 
 /* Shell */
